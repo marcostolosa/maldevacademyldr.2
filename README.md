@@ -1,2 +1,92 @@
-# MaldevAcademyLdr.2
-RunPE implementation with multiple evasive techniques
+## MaldevAcademyLdr.2: RunPE implementation with multiple evasive techniques
+
+<br>
+
+### Quick Links
+
+[Maldev Academy Home](https://maldevacademy.com?ref=gh)
+  
+[Maldev Academy Syllabus](https://maldevacademy.com/syllabus?ref=gh)
+
+[Maldev Academy Pricing](https://maldevacademy.com/pricing?ref=gh)
+
+<br>
+<br>
+
+> [!NOTE]
+> Although this repo can be used to execute other binaries, the **whole focus** was on running the **mimikatz.exe** executable.
+> This is for demonstration and testing purposes, as mimikatz.exe is a well-known post-exploitation tool.
+
+<br>
+
+### Most Notable Features
+
+* **Stegnography:** Hiding PE payloads in *PNG/JPG/JPEG/BMP/GIF* files using [Discrete Wavelet Transform (DWT)](https://en.wikipedia.org/wiki/Discrete_wavelet_transform) with [Quantization Index Modulation (QIM)](https://sia.mit.edu/wp-content/uploads/2015/04/2001-chen-wornell-it.pdf) and [Error-Correcting Codes (ECC)](https://en.wikipedia.org/wiki/Error-correcting_code). It is worth noting that the [Reed-Solomon Error Correction Algorithm](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) implemented by the PE loader is based on [SRI-CSL/jel](https://github.com/SRI-CSL/jel/tree/master/rscode).
+
+* **Utilizing The GPU For Memory Scanners Evasion:** Using the [D3d11](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/) library, the implementation moves the injected PE payload into the GPU memory when it's idle, hiding it from memory scanners.
+
+* **Thread Stack Spoofing:** Based on [Cobalt-Strike/CallStackMasker](https://github.com/Cobalt-Strike/CallStackMasker), the code searches for a suitable thread stack and masks the thread running the PE payload whenever the payload is in GPU memory.
+
+* **Syscalls Tampering:** [Maldev-Academy/TrapFlagForSyscalling](https://github.com/Maldev-Academy/TrapFlagForSyscalling) is used to invoke tampered syscalls relying on the Trap Flag.
+
+<br>
+
+### Other Features/Tricks
+
+* Handles API Set Dlls using [ajkhoury/ApiSet](https://github.com/ajkhoury/ApiSet).
+* Loads the required payload DLLs in a random sequence to help against sequence-based image-load notifications (if any).
+* Uses AES-NI from [Intel.AES-NI](https://github.com/NUL0x4C/Intel.AES-NI/blob/main/AES-NI/Aes.intrinsic.c) to encrypt the PE payload sections before affloading them to the GPU memory, and decrypt them after fetching them from there.
+* Counts prime numbers for a specified duration as a method to delay execution. This technique is not executed by default.
+* Unhooks loaded Dlls from the `\knownDlls\` directory without using `RWX` memory permissions. This technique is not executed by default, as some EDRs were able to detect the logic.  
+
+
+
+<br>
+
+### Usage
+
+`TODO: XYZ`
+
+
+
+<br>
+
+### Limitations
+
+* The Stack spoofing technique implemented was tested on Windows 11 only. 
+* To move the PE payload sections back and forth from and to the GPU memory, one should have a Direct3D-11 capable GPU (discrete or integrated), a WDDM 1.1+ driver, and have the DirectX 11 runtime installed. 
+
+<br>
+
+## Demo
+
+> [!NOTE]
+> Some EDRs required further tweaks to the code for a successful bypass.
+
+<br>
+
+
+### MaldevAcademyLdr.2 Against EDR A
+
+<img width="2135" height="1280" alt="MDE BYPASS" src="https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/Media/ELASTIC.BYPASS.png" />
+
+<br>
+
+### MaldevAcademyLdr.2 Against EDR B
+
+<img width="1884" height="1313" alt="S1 BYPASS" src="https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/Media/MDE.BYPASS.png" />
+
+<br>
+
+### MaldevAcademyLdr.2 Against EDR C
+
+<img width="1865" height="1080" alt="ELASTIC BYPASS" src="https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/Media/S1.BYPASS.png" />
+
+<br>
+
+### MaldevAcademyLdr.2 Against PESEIVE
+
+https://github.com/user-attachments/assets/47f5c3b9-e3c3-4be9-a063-2f3998071a57
+
+
+<br>
