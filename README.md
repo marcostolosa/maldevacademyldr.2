@@ -61,7 +61,7 @@
 ## Demo
 
 > [!NOTE]
-> Some EDRs required further tweaks to the code for a successful bypass.
+> Some EDRs required further tweaks to the code for a successful bypass. Some features were enabled or disabled depending on the security vendor encountered.
 
 <br>
 
