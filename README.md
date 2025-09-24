@@ -38,9 +38,12 @@
 * Uses AES-NI from [Intel.AES-NI](https://github.com/NUL0x4C/Intel.AES-NI/blob/main/AES-NI/Aes.intrinsic.c) to encrypt the PE payload sections before affloading them to the GPU memory, and decrypt them after fetching them from there.
 * Counts prime numbers for a specified duration as a method to delay execution. This technique is not executed by default.
 * Unhooks loaded Dlls from the `\knownDlls\` directory without using `RWX` memory permissions. This technique is not executed by default, as some EDRs were able to detect the logic.  
+* Overwrite **EDR C**'s VEH that is used to handle `STATUS_GUARD_PAGE_VIOLATION` exceptions, as this vendor was found to be using `PAGE_GUARD` permissions to trigger exceptions when accessing fake DLLs:
+
+<img width="687" height="207" alt="image" src="https://github.com/user-attachments/assets/8a2a2f28-524c-4e0c-bda0-7c344e8b2ddd" />
 
 
-
+<br>
 <br>
 
 ### Usage
