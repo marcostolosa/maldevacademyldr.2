@@ -89,6 +89,12 @@
 
 ### MaldevAcademyLdr.2 Against PESEIVE
 
+Bypassing [Pesieve](https://github.com/hasherezade/pe-sieve) version [0.4.1.1](https://github.com/hasherezade/pe-sieve/releases/tag/v0.4.1.1) with the following command:
+
+```
+.\pe-sieve64.exe /data 4 /refl /iat 3 /obfusc 3 /shellc 4 /threads /pid XXXX
+```
+
 https://github.com/user-attachments/assets/47f5c3b9-e3c3-4be9-a063-2f3998071a57
 
 
