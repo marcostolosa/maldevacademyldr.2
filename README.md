@@ -148,7 +148,7 @@ Will pull the full mimikatz.exe binary from the PNG files located under the `Enc
 
 <br>
 
-### MaldevAcademyLdr.2 Against PESEIVE
+### MaldevAcademyLdr.2 Against PESIEVE
 
 Bypassing [Pesieve](https://github.com/hasherezade/pe-sieve) version [0.4.1.1](https://github.com/hasherezade/pe-sieve/releases/tag/v0.4.1.1) with the following command:
 
