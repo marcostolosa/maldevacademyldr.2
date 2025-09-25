@@ -51,10 +51,10 @@
 
 ## Usage - RunPeFile
 
-[RunPeFile](https://github.com/Maldev-Academy/MaldevAcademyLdr.2/tree/main/RunPeFile) is the binary 
+[RunPeFile](https://github.com/Maldev-Academy/MaldevAcademyLdr.2/tree/main/RunPeFile) is the main binary file that will execute the provided EXE from the stored PNG file(s) in its resource section. Some notes when compiling `RunPeFile`:
 
 * Using the [Configuration.h](https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/RunPeFile/Configuration.h) header file, one can add and remove features.
-* Define the [ _DEBUG](https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/RunPeFile/DebugMacros.h#L11) macro to enable the debug mode. Or simply compile in Debug mode.
+* Define the [ _DEBUG](https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/RunPeFile/DebugMacros.h#L11) macro to enable the debug mode. Or compile in Debug mode.
 * In the repository, the current `RunPeFile` implementation will run `mimikatz.exe`.
 * One should utilize the `FileConstructor.py` script to update the payload delivered by `RunPeFile`.
 
@@ -62,18 +62,54 @@
 
 ## Usage - FileConstructor.py
 
+The `FileConstructor.py` script is the main script used to generate PNG files containing the DWT-encoded EXE payload. These PNGs are placed in the `EncodedPngs` directory, from which the updated `RunPeFile` project embeds them into the resource section of the compiled binary. Each EXE is split into multiple chunks, with every chunk embedded into its own PNG image. As a result, you'll see several PNG files that all display the same picture. This chunking is necessary because the steganography method (based on DWT combined with Reed–Solomon error correction) typically cannot fit an entire EXE payload into a single image (depending on the size/pixels in the PNG, as well as the size of the payload). This script relies on the [NUM_SPLIT_PARTS ](https://github.com/Maldev-Academy/MaldevAcademyLdr.2/blob/main/FileConstructor.py#L15) constant to determine how many chunks the input EXE will be split into.
+
+`FileConstructor.py` handles the Visual Studio Project files of `RunPeFile`, as well as the chunking logic. It calls the `DwtStegPeFileToPng.py` script to do the actual payload embedding. 
+
+Examples of calling `FileConstructor.py` are:
+
+```
+# Adds the embedded PNG(s) to the 'RunPeFile\RunPeFile.vcxproj' project by dafault:
+python.exe .\FileConstructor.py --pe mimikatz.exe --png memes\cat.png                              
+
+# Adds the embedded PNG(s) to the 'XYZ\XYZ.vcxproj' project:
+python.exe .\FileConstructor.py --pe mimikatz.exe --png memes\cat.png --project XYZ\XYZ.vcxproj   
+```
 
 
 <br>
 
-### Usage - DwtStegPeFileToPng.py.py
+### Usage - DwtStegPeFileToPng.py
 
+The `DwtStegPeFileToPng.py` script is the main script that handles implementing the DWT algorithm to encode a given file into a specified PNG one. It is a stand-alone script and can be used in other scenarios, but in this repository, it's called through the `FileConstructor.py` script only. Below is how `DwtStegPeFileToPng.py` can be called:
+
+```
+usage: DwtStegPeFileToPng.py [-h] (--encode | --decode) --png PNG --output OUTPUT [--file FILE] [-v]
+
+DWT-based steganography tool for hiding files in PNG images
+
+options:
+  -h, --help       show this help message and exit
+  --encode         Encode/embed a file
+  --decode         Decode/extract a file
+  --png PNG        PNG image file
+  --output OUTPUT  Output file path
+  --file FILE      File to embed (required for --encode)
+  -v, --verbose    Verbose output
+```
 
 
 <br>
 
 ### Usage - ExtractPePayloadFromPng
 
+The `ExtractPePayloadFromPng` project is a standalone tool for pulling payloads out of PNG files. It can handle single images, or, when given the PNG containing the first chunk of a split PE file, it will reconstruct the full payload across all related PNGs. For example, calling `ExtractPePayloadFromPng.exe` like this:
+
+```
+.\ExtractPePayloadFromPng.exe --i ..\..\EncodedPngs\mimikatz_part01.png --o mimikatz.exe
+```
+
+Will pull the full mimikatz.exe binary from the PNG files located under the `EncodedPngs` directory.
 
 
 <br>
